@@ -26,7 +26,10 @@ This is a modern industrial SCADA dashboard designed to monitor an ESP32-based E
 ## Installation Guide
 
 1. **Clone or Download the Project**:
-   Ensure you are in the `gridsense-ai` directory.
+   ```bash
+   git clone https://github.com/Shreyas-k-p/TriGrid-ai-smart-phase-balancing.git
+   cd TriGrid-ai-smart-phase-balancing
+   ```
 
 2. **Install Dependencies**:
    ```bash
@@ -41,8 +44,39 @@ This is a modern industrial SCADA dashboard designed to monitor an ESP32-based E
 4. **Access the Dashboard**:
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Hardware (ESP32 Firmware)
+
+The ESP32 firmware is in [`code.ino`](code.ino). The circuit diagram is in [`circuit.pdf`](circuit.pdf) and the project report is in [`TRIPHASE SMARTGRID.pdf`](TRIPHASE%20SMARTGRID.pdf).
+
+### Pin Map
+
+| Function | Phase / Channel | ESP32 GPIO |
+|---|---|---|
+| Voltage sensor | R | 34 |
+| Voltage sensor | Y | 35 |
+| Voltage sensor | B | 32 |
+| Current sensor | R | 33 |
+| Current sensor | Y | 25 |
+| Current sensor | B | 26 |
+| Relay board 1 | K1 / K2 / K3 | 23 / 18 / 19 |
+| Relay board 2 | K1 / K2 / K3 | 4 / 5 / 13 |
+| OLED (SSD1306, 128x64, I2C 0x3C) | SDA / SCL | 27 / 14 |
+
+### Required Arduino Libraries
+
+- Adafruit GFX Library
+- Adafruit SSD1306
+
+### Uploading
+
+1. Open `code.ino` in the Arduino IDE.
+2. Install the ESP32 board package and select your ESP32 board.
+3. Install the libraries listed above from the Library Manager.
+4. Upload, then open the Serial Monitor at **115200 baud** to view logs.
+
 ## MQTT Setup & Testing Instructions
 
+The dashboard subscribes to the topic **`gridsense/live`** and expects one JSON message per update.
 
 *(Note: Browsers cannot connect directly to TCP port 8883, so Secure WebSockets on port 8084 is used).*
 
@@ -50,8 +84,15 @@ This is a modern industrial SCADA dashboard designed to monitor an ESP32-based E
 
 To test the dashboard using MQTTX, use the following settings:
 
+1. **Create a Connection**:
+   - **Host**: `wss://` + your broker address (the default broker is set in `src/components/MQTTProvider.tsx`)
+   - **Port**: `8084`
+   - **Path**: `/mqtt`
+   - **SSL/TLS**: On
+   - **Username / Password**: your broker credentials
+
 2. **Publish a Test Message**:
-   - **Topic**:
+   - **Topic**: `gridsense/live`
    - **Payload Type**: JSON
    - **Payload**:
      ```json
